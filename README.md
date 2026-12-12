@@ -7,6 +7,7 @@ IFAS is an offline-first field-monitoring starter for growers using a rover or d
 ## What is here
 
 - **Field dashboard:** device connection status, field observations, and a camera stream panel.
+- **Model-free camera scan:** use a phone/computer camera to flag possible yellow/brown discoloration with a basic color heuristic; flagged scans can play an in-app alert and create a local/QNX field event.
 - **Local field guide:** bundled scouting notes searchable without an internet connection.
 - **PWA foundation:** app manifest, installable display mode, and cached app shell/static assets.
 - **IFAS branding:** the supplied rover illustration is used in the app navigation, browser favicon, and PWA install icons.
@@ -25,6 +26,8 @@ Phone / PC browser (PWA) ── local Wi-Fi ──> rover / drone network
 ```
 
 Entering an address does not make a camera accessible: the phone/PC and camera must be reachable on the same local network, and the camera must expose a browser-compatible stream (for example MJPEG). A browser may block an HTTP camera or QNX endpoint when the app itself is loaded over HTTPS (such as GitHub Pages). For this setup, serve the app and device API from a compatible secure/local origin or add a native Capacitor network/camera bridge; CORS and device firewall rules must also permit access. The QNX service currently provides the event API, not camera proxying.
+
+Phone/webcam capture uses the browser camera API and therefore requires HTTPS or `localhost`, plus user permission. A page opened from a phone via a plain LAN HTTP address generally cannot access the phone camera.
 
 The QNX component is intended to be the indispensable local event gateway: equipment detections/events enter the QNX service, QNX IPC owns and brokers them, and the app reads them over the local HTTP API. The web UI cannot receive rover events from the QNX component when that component is not running. Camera streaming is a separate equipment/network capability.
 
@@ -103,7 +106,7 @@ npx cap sync android
 npm run android
 ```
 
-`npm run android` opens Android Studio; use it to run the app on a connected Android phone or emulator. Native project generation requires the corresponding platform SDKs. Add the iOS platform on macOS with `npx cap add ios`, then `npx cap sync ios`. Native SQLite storage and on-device inference are future integrations; this starter currently stores only the device/camera addresses in browser local storage.
+`npm run android` opens Android Studio; use it to run the app on a connected Android phone or emulator. Native project generation requires the corresponding platform SDKs. Add the iOS platform on macOS with `npx cap add ios`, then `npx cap sync ios`. The camera scan is a rough color heuristic, not a crop-disease model; it can produce false alerts and does not confirm a diagnosis. It processes the frame locally; only the resulting event text is sent to QNX when connected. The sound plays while IFAS is open; background/system notifications are not implemented. Native SQLite storage and on-device model inference are future integrations; this starter currently stores only the device/camera addresses in browser local storage.
 
 ## Offline operation and AI status
 
