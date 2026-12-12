@@ -1,0 +1,6 @@
+{
+    "cmake.sourceDirectory": "${workspaceFolder}/qnx",
+    "terminal.integrated.env.linux": {
+        "PATH": "${env:HOME}/.local/ifas-node/bin:${env:PATH}"
+    }
+}
