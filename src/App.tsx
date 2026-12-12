@@ -136,8 +136,8 @@ function App() {
     <div className="app-shell">
       <aside className="sidebar">
         <a className="brand" href="#" aria-label="IFAS home">
-          <span className="brand-mark"><Icon name="leaf" size={23} /></span>
-          <span className="brand-name">ifas<span>.</span></span>
+          <span className="brand-mark"><img src="icons/ifas-mark.png" alt="" /></span>
+          <span className="brand-name">IFAS<span>.</span></span>
         </a>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="main-nav" aria-label="Main navigation">

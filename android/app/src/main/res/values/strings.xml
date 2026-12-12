@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IFAS</string>
+    <string name="title_activity_main">IFAS</string>
+    <string name="package_name">org.ifas.field</string>
+    <string name="custom_url_scheme">org.ifas.field</string>
+</resources>

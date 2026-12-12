@@ -7,7 +7,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #86a9
 .app-shell{min-height:100vh}
 .sidebar{position:fixed;inset:0 auto 0 0;width:238px;background:#fff;border-right:1px solid #e9ebe5;display:flex;flex-direction:column;padding:27px 17px 18px;z-index:5}
 .brand{display:flex;align-items:center;gap:11px;text-decoration:none;padding:0 10px 38px;color:var(--ink)}
-.brand-mark{width:37px;height:37px;background:var(--forest);border-radius:12px;color:var(--lime);display:grid;place-items:center}
+.brand-mark{width:37px;height:37px;background:#fff;border:1px solid #e8ebe4;border-radius:10px;overflow:hidden;display:grid;place-items:center;flex:none}
+.brand-mark img{width:100%;height:100%;object-fit:contain}
 .brand-name{font-family:Manrope,sans-serif;font-weight:800;font-size:25px;letter-spacing:-1.6px}
 .brand-name span{color:#8eae49}
 .workspace-label,.eyebrow,.panel-overline,.metric-label,.metric-kicker,.connect-form .input-prefix,.offline-card p,.guide-strip-copy>span{font-size:9px;letter-spacing:1.2px;font-weight:700}

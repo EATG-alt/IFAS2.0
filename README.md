@@ -9,7 +9,8 @@ IFAS is an offline-first field-monitoring starter for growers using a rover or d
 - **Field dashboard:** device connection status, field observations, and a camera stream panel.
 - **Local field guide:** bundled scouting notes searchable without an internet connection.
 - **PWA foundation:** app manifest, installable display mode, and cached app shell/static assets.
-- **Capacitor foundation:** configuration for adding Android/iOS native projects.
+- **IFAS branding:** the supplied rover illustration is used in the app navigation, browser favicon, and PWA install icons.
+- **Capacitor Android app:** generated native Android project, with the supplied IFAS mark applied to its launcher icons.
 - **QNX event service:** HTTP API for health and field events, backed on QNX by a named Neutrino IPC channel (`ifas-events`). The HTTP listener forwards requests to the QNX message-passing broker; the broker owns the event list.
 - **Honest alert language:** visual event descriptions are prompts for human inspection, not confirmed diagnoses.
 
@@ -26,6 +27,12 @@ Phone / PC browser (PWA) ── local Wi-Fi ──> rover / drone network
 Entering an address does not make a camera accessible: the phone/PC and camera must be reachable on the same local network, and the camera must expose a browser-compatible stream (for example MJPEG). A browser may block an HTTP camera or QNX endpoint when the app itself is loaded over HTTPS (such as GitHub Pages). For this setup, serve the app and device API from a compatible secure/local origin or add a native Capacitor network/camera bridge; CORS and device firewall rules must also permit access. The QNX service currently provides the event API, not camera proxying.
 
 The QNX component is intended to be the indispensable local event gateway: equipment detections/events enter the QNX service, QNX IPC owns and brokers them, and the app reads them over the local HTTP API. The web UI cannot receive rover events from the QNX component when that component is not running. Camera streaming is a separate equipment/network capability.
+
+### Backend status
+
+Vercel deploys the React web frontend; it does not run the QNX service. IFAS includes the C++ backend source in `qnx/src/main.cpp`, but it is not yet a complete, verified rover backend: it must be cross-compiled for QNX 8.0, installed and started on the rover, then connected to the rover's event/detection producer. The producer must submit detections to `POST /api/events`. Until that is done, the dashboard shows sample events or an empty device feed. The event list currently exists only in memory and is lost on service restart; there is no database, AI inference, authentication, or camera proxy.
+
+The Android wrapper bundles the frontend separately from Vercel. Its current prototype configuration allows HTTP mixed content so it can call the local HTTP QNX service on an isolated field Wi-Fi network. Do not expose this build or the service to untrusted networks; use authenticated TLS before production deployment.
 
 ## Requirements
 
@@ -88,15 +95,15 @@ Events are held in memory and reset when the service restarts. The starter API h
 
 ## Capacitor (Android / iOS)
 
-After installing dependencies and building:
+The Android project is already generated. Install Android Studio with its Android SDK, Platform-Tools, and Build-Tools, then:
 
 ```sh
-npx cap add android
+npm run build
 npx cap sync android
 npm run android
 ```
 
-Add the iOS platform on macOS with `npx cap add ios`, then `npx cap sync ios`. Native project generation requires the corresponding platform SDKs. Native SQLite storage and on-device inference are future integrations; this starter currently stores only the device/camera addresses in browser local storage.
+`npm run android` opens Android Studio; use it to run the app on a connected Android phone or emulator. Native project generation requires the corresponding platform SDKs. Add the iOS platform on macOS with `npx cap add ios`, then `npx cap sync ios`. Native SQLite storage and on-device inference are future integrations; this starter currently stores only the device/camera addresses in browser local storage.
 
 ## Offline operation and AI status
 
