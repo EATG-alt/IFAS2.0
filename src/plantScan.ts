@@ -2,7 +2,13 @@ export interface PlantScanResult {
   candidatePixels: number;
   discolorationPercent: number;
   status: "possible-discoloration" | "no-strong-discoloration" | "not-enough-leaf-color";
+  symptoms: PlantSymptom[];
+  yellowingPercent: number;
+  brownSpotPercent: number;
+  darkPatchPercent: number;
 }
+
+export type PlantSymptom = "yellowing leaves" | "brown spots" | "possible leaf damage or shadow";
 
 export function analyzePlantImage(image: ImageData): PlantScanResult {
   const { data, width, height } = image;
@@ -11,7 +17,9 @@ export function analyzePlantImage(image: ImageData): PlantScanResult {
   const top = Math.floor(height * 0.15);
   const bottom = Math.ceil(height * 0.85);
   let candidatePixels = 0;
-  let discoloredPixels = 0;
+  let yellowPixels = 0;
+  let brownPixels = 0;
+  let darkPixels = 0;
 
   for (let y = top; y < bottom; y += 4) {
     for (let x = left; x < right; x += 4) {
@@ -34,19 +42,41 @@ export function analyzePlantImage(image: ImageData): PlantScanResult {
 
       if (hue >= 18 && hue <= 165) {
         candidatePixels += 1;
-        if (hue <= 70) discoloredPixels += 1;
+        if (hue >= 35 && hue <= 70) yellowPixels += 1;
+        if (hue >= 8 && hue < 35 && max < 0.68) brownPixels += 1;
+        if (max < 0.25) darkPixels += 1;
       }
     }
   }
 
   if (candidatePixels < 80) {
-    return { candidatePixels, discolorationPercent: 0, status: "not-enough-leaf-color" };
+    return {
+      candidatePixels,
+      discolorationPercent: 0,
+      status: "not-enough-leaf-color",
+      symptoms: [],
+      yellowingPercent: 0,
+      brownSpotPercent: 0,
+      darkPatchPercent: 0
+    };
   }
 
-  const discolorationPercent = Math.round((discoloredPixels / candidatePixels) * 100);
+  const yellowingPercent = Math.round((yellowPixels / candidatePixels) * 100);
+  const brownSpotPercent = Math.round((brownPixels / candidatePixels) * 100);
+  const darkPatchPercent = Math.round((darkPixels / candidatePixels) * 100);
+  const discolorationPercent = yellowingPercent + brownSpotPercent;
+  const symptoms: PlantSymptom[] = [];
+  if (yellowingPercent >= 15) symptoms.push("yellowing leaves");
+  if (brownSpotPercent >= 8) symptoms.push("brown spots");
+  if (darkPatchPercent >= 12) symptoms.push("possible leaf damage or shadow");
+
   return {
     candidatePixels,
     discolorationPercent,
-    status: discolorationPercent >= 25 ? "possible-discoloration" : "no-strong-discoloration"
+    status: symptoms.length > 0 ? "possible-discoloration" : "no-strong-discoloration",
+    symptoms,
+    yellowingPercent,
+    brownSpotPercent,
+    darkPatchPercent
   };
 }

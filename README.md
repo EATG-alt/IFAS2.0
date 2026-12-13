@@ -6,8 +6,12 @@ IFAS is an offline-first field-monitoring starter for growers using a rover or d
 
 ## What is here
 
-- **Field dashboard:** device connection status, field observations, and a camera stream panel.
-- **Model-free camera scan:** use a phone/computer camera to flag possible yellow/brown discoloration with a basic color heuristic; flagged scans can play an in-app alert and create a local/QNX field event.
+- **Interactive field dashboard:** crop totals, healthy-crop count, pest-demo count, active alerts, physical-rover status, and recent observations.
+- **Crop monitoring demo:** sample records for maize, tomato, cassava, and groundnuts, including field zone, growth stage, health status, and recent observations.
+- **Camera Demo Mode:** start/stop a phone or computer camera, preview it, capture an image, or upload one. A local color heuristic can flag possible yellowing, brown spots, or dark areas; it is not an AI model or diagnosis.
+- **Pest demonstration workflow:** create clearly labeled simulated Fall Armyworm, locust, aphid, and caterpillar events with inspection guidance. These are not detections from a camera or rover.
+- **Local observation history:** camera, pest-demo, simulator, sample, and QNX observations are saved in this browser's `localStorage`; active alerts can be marked resolved.
+- **In-app and optional browser notifications:** new active demo alerts show an in-app notification. System notifications require the user to grant browser permission.
 - **Local field guide:** bundled scouting notes searchable without an internet connection.
 - **PWA foundation:** app manifest, installable display mode, and cached app shell/static assets.
 - **IFAS branding:** the supplied rover illustration is used in the app navigation, browser favicon, and PWA install icons.
@@ -27,7 +31,7 @@ Phone / PC browser (PWA) ── local Wi-Fi ──> rover / drone network
 
 Entering an address does not make a camera accessible: the phone/PC and camera must be reachable on the same local network, and the camera must expose a browser-compatible stream (for example MJPEG). A browser may block an HTTP camera or QNX endpoint when the app itself is loaded over HTTPS (such as GitHub Pages). For this setup, serve the app and device API from a compatible secure/local origin or add a native Capacitor network/camera bridge; CORS and device firewall rules must also permit access. The QNX service currently provides the event API, not camera proxying.
 
-Phone/webcam capture uses the browser camera API and therefore requires HTTPS or `localhost`, plus user permission. A page opened from a phone via a plain LAN HTTP address generally cannot access the phone camera.
+Phone/webcam capture uses the browser camera API and therefore requires HTTPS or `localhost`, plus user permission. A page opened from a phone via a plain LAN HTTP address generally cannot access the phone camera. Uploaded and captured images are analyzed locally and are not saved to the event history or sent to QNX; only the resulting observation text is saved in browser storage.
 
 The QNX component is intended to be the indispensable local event gateway: equipment detections/events enter the QNX service, QNX IPC owns and brokers them, and the app reads them over the local HTTP API. The web UI cannot receive rover events from the QNX component when that component is not running. Camera streaming is a separate equipment/network capability.
 
@@ -106,7 +110,16 @@ npx cap sync android
 npm run android
 ```
 
-`npm run android` opens Android Studio; use it to run the app on a connected Android phone or emulator. Native project generation requires the corresponding platform SDKs. Add the iOS platform on macOS with `npx cap add ios`, then `npx cap sync ios`. The camera scan is a rough color heuristic, not a crop-disease model; it can produce false alerts and does not confirm a diagnosis. It processes the frame locally; only the resulting event text is sent to QNX when connected. The sound plays while IFAS is open; background/system notifications are not implemented. Native SQLite storage and on-device model inference are future integrations; this starter currently stores only the device/camera addresses in browser local storage.
+`npm run android` opens Android Studio; use it to run the app on a connected Android phone or emulator. Native project generation requires the corresponding platform SDKs. Add the iOS platform on macOS with `npx cap add ios`, then `npx cap sync ios`. The camera color heuristic is not a crop-disease model; it can produce false flags and never confirms a diagnosis. Captured/uploaded images stay in the browser session and are not sent to QNX. Demo observations are stored in browser `localStorage`; SQLite storage, cross-device synchronization, and on-device model inference are not implemented. Alert sounds play while IFAS is open. Browser notifications are optional and permission-gated; background notification delivery is not guaranteed by this demo.
+
+### Try the interactive demo
+
+1. Run `npm run dev`, then open the Vite URL.
+2. In **Crops**, review the four clearly labeled sample crop records.
+3. In **Pest demo**, select a crop and run a simulated pest alert. The dashboard counts and in-app notification update.
+4. In **Observation history**, filter alerts and mark the simulated alert resolved. Reload the page to verify local persistence.
+5. In **Live camera**, grant camera permission and capture a leaf, or upload an image; then select **Analyze image**. The result is a color-only heuristic, not AI. Camera access needs HTTPS or `localhost`.
+6. The rover indicator starts as **Disconnected**. It changes only after the configured address returns a valid IFAS QNX health response.
 
 ## Offline operation and AI status
 
@@ -118,9 +131,10 @@ The included `.github/workflows/pages.yml` builds and publishes the frontend to 
 
 ## Current limitations / next steps
 
-1. Connect the rover/drone telemetry and detection producer to `POST /api/events`.
-2. Verify and document the camera's actual stream format, authentication, and network address.
-3. Add persistence (SQLite/native storage) and event acknowledgement/synchronization.
-4. Integrate a compatible on-device model only after selecting the target hardware/runtime.
-5. Add authentication or network isolation before using the service on an untrusted network.
-6. Cross-compile and test on the actual QNX 8.0 target/QEMU image; host Linux mode is only a development fallback.
+1. Replace the sample field/crop records with verified farm data.
+2. Connect the rover/drone telemetry and detection producer to `POST /api/events`.
+3. Verify and document the camera's actual stream format, authentication, and network address.
+4. Add durable storage (SQLite/native storage) and cross-device synchronization if required.
+5. Integrate a compatible on-device model only after selecting and validating a model, dataset, target hardware, and runtime.
+6. Add authentication or network isolation before using the service on an untrusted network.
+7. Cross-compile and test on the actual QNX 8.0 target/QEMU image; host Linux mode is only a development fallback.
